@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(userId) {
+      let data = request.resource.data;
+      return data.uid == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100;
+    }
+
+    function isValidMoodCheckIn(userId) {
+      let data = request.resource.data;
+      return data.uid == userId &&
+             data.id is string &&
+             data.mood is string && data.mood.size() <= 50 &&
+             data.stressLevel is number && data.stressLevel >= 1 && data.stressLevel <= 10 &&
+             data.timestamp is number;
+    }
+
+    function isValidJournalEntry(userId) {
+      let data = request.resource.data;
+      return data.uid == userId &&
+             data.id is string &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 10000 &&
+             data.timestamp is number;
+    }
+
+    function isValidExerciseSession(userId) {
+      let data = request.resource.data;
+      return data.uid == userId &&
+             data.id is string &&
+             data.title is string && data.title.size() <= 150 &&
+             data.durationMinutes is number && data.durationMinutes >= 0 && data.durationMinutes <= 300 &&
+             data.timestamp is number;
+    }
+
+    // ===============================================================
+    // User Scoped Rules - Strict Private Wellness Data
+    // ===============================================================
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidUserProfile(userId);
+      allow delete: if isOwner(userId);
+
+      match /moodCheckIns/{checkInId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidMoodCheckIn(userId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /journalEntries/{entryId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidJournalEntry(userId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /exerciseSessions/{sessionId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidExerciseSession(userId);
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

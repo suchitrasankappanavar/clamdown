@@ -1,0 +1,6 @@
+{
+  "name": "CalmNow",
+  "description": "A modern, peaceful stress-relief and mental wellness app offering 1–10 minute breathing, grounding, relaxation audio, private journaling, and supportive AI wellness guidance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

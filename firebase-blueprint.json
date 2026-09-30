@@ -1,0 +1,96 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User preferences, onboarding state, daily goals, favorites, and notification settings.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "onboarded": { "type": "boolean" },
+        "isPremium": { "type": "boolean" },
+        "focusAreas": { "type": "array", "items": { "type": "string" } },
+        "preferredDuration": { "type": "number" },
+        "preferredActivity": { "type": "string" },
+        "favorites": { "type": "array", "items": { "type": "string" } },
+        "completedGoalsToday": { "type": "array", "items": { "type": "string" } },
+        "lastGoalDate": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["uid", "name"]
+    },
+    "MoodCheckIn": {
+      "title": "MoodCheckIn",
+      "description": "A user's emotional mood and stress level check-in record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "mood": { "type": "string" },
+        "stressLevel": { "type": "number" },
+        "triggers": { "type": "array", "items": { "type": "string" } },
+        "note": { "type": "string" }
+      },
+      "required": ["id", "uid", "date", "timestamp", "mood", "stressLevel"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "A private user journal entry with prompt, mood, and stress level.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "prompt": { "type": "string" },
+        "content": { "type": "string" },
+        "mood": { "type": "string" },
+        "stressLevel": { "type": "number" },
+        "triggers": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["id", "uid", "date", "timestamp", "content"]
+    },
+    "ExerciseSession": {
+      "title": "ExerciseSession",
+      "description": "Record of a completed breathing, grounding, relaxation, or audio session.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "exerciseId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "durationMinutes": { "type": "number" },
+        "stressBefore": { "type": "number" },
+        "stressAfter": { "type": "number" }
+      },
+      "required": ["id", "uid", "date", "timestamp", "exerciseId", "title", "durationMinutes"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and preferences document"
+    },
+    "/users/{userId}/moodCheckIns/{checkInId}": {
+      "schema": { "$ref": "#/entities/MoodCheckIn" },
+      "description": "User's mood and stress check-ins"
+    },
+    "/users/{userId}/journalEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "User's private journal entries"
+    },
+    "/users/{userId}/exerciseSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ExerciseSession" },
+      "description": "User's completed wellness sessions"
+    }
+  }
+}
